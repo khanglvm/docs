@@ -3,7 +3,7 @@ title: "Supported agents"
 description: "hookmux works with nine coding agents. Each has an adapter in src/hosts/ that turns the agent's hook payload into a hookmux event, renders the result in the agent's output format, and edits the agent's hook config."
 ---
 
-Plugins never see these formats. This page covers the behaviour that differs between agents: where each keeps its config, how its events map, what it can and cannot do, and how well each adapter has been tested. `hookmux schema --json` prints the effects each agent supports on each event and the native event names, and the [effects reference](https://github.com/khanglvm/hookmux/blob/0b5ca8c4c48b7ff716a6fb4a75abf6f59de2e283/skills/hookmux/references/effects.md) shows them as a table.
+Plugins never see these formats. This page covers the behaviour that differs between agents: where each keeps its config, how its events map, what it can and cannot do, and how well each adapter has been tested. `hookmux schema --json` prints the effects each agent supports on each event and the native event names, and the [effects reference](https://github.com/khanglvm/hookmux/blob/1eb4e93355f24c5f1e8fb2e4bd44eee341187d95/skills/hookmux/references/effects.md) shows them as a table.
 
 | Agent          | Id            | Config file hookmux edits                  |
 | -------------- | ------------- | ------------------------------------------ |
@@ -18,6 +18,8 @@ Plugins never see these formats. This page covers the behaviour that differs bet
 | Antigravity    | `antigravity` | `~/.gemini/config/plugins/hookmux/`        |
 
 Some agents move their config folder with an environment variable, and the section for each agent says which. Each section also says what the adapter was written from and whether it was run against the real client.
+
+Claude Code, Codex and Antigravity map `turn.stop` to `Stop`. A block passes its reason to the agent and asks it to continue. hookmux skips the event if the host reports that a Stop hook already extended the turn. Antigravity also skips it when the user cancelled the turn. The three Stop adapters were verified with fixture payloads.
 
 ## Feature matrix
 
@@ -107,6 +109,20 @@ Each table covers one event. "yes" and "no" come from the client's docs or sourc
 - Gemini CLI, `inject.markup`: < and > are escaped and the context is wrapped in hook_context tags.
 - opencode, `tool.file-path`: apply_patch edits carry patch text, not a file path.
 - Qwen Code, `inject.markup`: < and > in added context are escaped.
+
+### `turn.stop`
+
+| Host           | `host.version` | `inject.markup` | `inject.inline` | `block.prevents` | `block.reason-to-agent` |
+| -------------- | -------------- | --------------- | --------------- | ---------------- | ----------------------- |
+| Antigravity    | no             | no              | no              | yes              | yes                     |
+| Claude Code    | no             | no              | no              | yes              | yes                     |
+| CodeBuddy Code | n/a            | n/a             | n/a             | n/a              | n/a                     |
+| Codex          | no             | no              | no              | yes              | yes                     |
+| Factory Droid  | n/a            | n/a             | n/a             | n/a              | n/a                     |
+| Gemini CLI     | n/a            | n/a             | n/a             | n/a              | n/a                     |
+| opencode       | n/a            | n/a             | n/a             | n/a              | n/a                     |
+| Qoder CLI      | n/a            | n/a             | n/a             | n/a              | n/a                     |
+| Qwen Code      | n/a            | n/a             | n/a             | n/a              | n/a                     |
 <!-- compat:end -->
 
 ## Approving a plugin
