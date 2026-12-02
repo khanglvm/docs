@@ -1,9 +1,9 @@
 {
   "hookmux": {
-    "sha": "27e02de8c609eac1d20e14bd49f92f3db8678dc5",
-    "version": "0.3.0",
+    "sha": "d2092bb6a7411dc0e648be1dce0c5f9670ee614d",
+    "version": "0.4.0",
     "branch": "main",
-    "syncedAt": "2026-12-02T12:33:14.333Z"
+    "syncedAt": "2026-12-02T14:14:29.036Z"
   },
   "jira-cli": {
     "sha": "58d83d316b33137fc107858f2b726337f0c3c446",
