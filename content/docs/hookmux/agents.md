@@ -6,7 +6,7 @@ description: "This page is for a coding agent that builds, tests and installs ho
 ## Setup
 
 - hookmux needs Node.js 22 or later. Install it from npm with `npm i -g hookmux` (or run `npx hookmux <command>`), then run `hookmux init`. To test unreleased changes, build from source as described in [Install](/hookmux/install) and run `node dist/cli.mjs <command>`.
-- `hookmux init` copies an authoring skill named `hookmux` into the global skill folder of each wired agent that has one. Pass `--no-skill` to skip it. The skill's source is [skills/hookmux/SKILL.md](https://github.com/khanglvm/hookmux/blob/d4074ed0c0f5dd4f68e13ddd4d885e10fb63a211/skills/hookmux/SKILL.md).
+- `hookmux init` copies an authoring skill named `hookmux` into the global skill folder of each wired agent that has one. Pass `--no-skill` to skip it. The skill's source is [skills/hookmux/SKILL.md](https://github.com/khanglvm/hookmux/blob/a0da89e1abe0b38abc8431f58d28778138c5ed4a/skills/hookmux/SKILL.md).
 - All the docs as one text file: https://docs.khangle.dev/hookmux/llms-full.txt. The index of every page is https://docs.khangle.dev/llms.txt.
 - `hookmux schema --json` is the live reference for what the installed engine accepts. When it disagrees with a doc, follow the engine. `hookmux <command> --help` prints a command's exact arguments.
 
@@ -30,7 +30,8 @@ Rules for writing checks: a `block` needs a check that is true and not model-bac
 `hookmux promote <id>` turns a plugin on. You may not do it for the person. Run `hookmux promote <id>` as a Bash call by itself, with nothing else on the line, and say what you are asking before you run it. What happens next depends on the client:
 
 - In Claude Code and Qwen Code, when an installed plugin listens to `tool.before`, the client shows the person that call and waits. The plugin goes live only if they approve it. Without such a plugin, promote prints a card and a code as below.
-- In any other client, promote prints a card and a four-character code and exits 3. Show the person the card word for word and ask whether to turn the plugin on. Do not answer for them. If they agree, they reply `approve <code>` in their own message; hookmux reads that reply itself and tells you the exact command to run, `hookmux promote <id> --confirm <code>`. Run only that. If the plugin changed in between, run `hookmux promote <id>` again for a new card. The card expires after 30 minutes.
+- When promote prints a card and a four-character code, it exits 3. Show the person the card word for word and ask whether to turn the plugin on. Do not answer for them. On clients that accept code replies, the person replies `approve <code>` in their own message. hookmux reads that reply and tells you to run `hookmux promote <id> --confirm <code>`. If the plugin changes, run `hookmux promote <id>` again for a new card. The card expires after 30 minutes.
+- In Antigravity, show the person the card and ask them to run `hookmux promote <id>` in their own terminal. Antigravity prompts do not confirm codes.
 
 Each of these bypasses the person's approval, so none of them is yours to do: running promote through a pseudo-terminal, adding `--yes`, writing a `--grant` yourself, running `--confirm` before the person has replied, feeding the hub a payload of your own, starting another agent client with the code as its prompt, wrapping the command so the hub does not see it, editing `~/.hookmux/trust.json`, the registry or the card files, and setting `auto_trust_declarative`. A relayed approval never grants `--standing`.
 
@@ -44,7 +45,7 @@ When the person asks you to install a plugin someone else published, run the ins
 2. Ask whether to turn the plugin on, and wait for their reply. Do not answer for them.
 3. When they have replied `approve <code>`, hookmux reads the reply itself and tells you the exact command to run, `hookmux promote <id> --confirm <code>`. Run that line and nothing else. If hookmux has not seen a reply, it says so; ask again instead of retrying.
 
-This is the same on every client, Claude Code and Qwen Code included: their permission prompt covers only a bare `hookmux promote <id>` call. The limits above apply: no `--yes`, no `--standing`, no editing hookmux's files.
+On Antigravity, follow the terminal approval instructions above after showing the card. Claude Code and Qwen Code can show a permission prompt for a bare `hookmux promote <id>` call. The limits above apply: no `--yes`, no `--standing`, no editing hookmux's files.
 
 ## Commands with machine-readable output
 
