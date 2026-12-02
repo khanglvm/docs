@@ -3,7 +3,7 @@ title: "Supported agents"
 description: "hookmux works with nine coding agents. Each has an adapter in src/hosts/ that turns the agent's hook payload into a hookmux event, renders the result in the agent's output format, and edits the agent's hook config."
 ---
 
-Plugins never see these formats. This page covers the behaviour that differs between agents: where each keeps its config, how its events map, what it can and cannot do, and how well each adapter has been tested. `hookmux schema --json` prints the effects each agent supports on each event and the native event names, and the [effects reference](https://github.com/khanglvm/hookmux/blob/1eb4e93355f24c5f1e8fb2e4bd44eee341187d95/skills/hookmux/references/effects.md) shows them as a table.
+Plugins never see these formats. This page covers the behaviour that differs between agents: where each keeps its config, how its events map, what it can and cannot do, and how well each adapter has been tested. `hookmux schema --json` prints the effects each agent supports on each event and the native event names, and the [effects reference](https://github.com/khanglvm/hookmux/blob/27e02de8c609eac1d20e14bd49f92f3db8678dc5/skills/hookmux/references/effects.md) shows them as a table.
 
 | Agent          | Id            | Config file hookmux edits                  |
 | -------------- | ------------- | ------------------------------------------ |
