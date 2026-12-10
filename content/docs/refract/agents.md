@@ -52,7 +52,7 @@ export const {
 } = createContextState<FeatureState>('feature')
 ```
 
-Export only the members the feature uses.
+Export only the members the feature uses. Always destructure and rename the returned hooks after the feature instead of dot-calling `store.useContextStateValue(...)`. In a component that both reads and writes state, call `useFeatureState(selector)` once instead of calling `useFeatureValue` and `useSetFeature` separately.
 
 ## Factory
 

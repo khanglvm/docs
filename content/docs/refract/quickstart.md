@@ -10,24 +10,28 @@ description: "This page builds a counter in one file, then shows the store modul
 
 import { createContextState } from 'refract-state'
 
-const counter = createContextState<{ count: number }>()
+export const {
+  Provider: CounterProvider,
+  useContextStateValue: useCount,
+  useSetContextState: useSetCounter,
+} = createContextState<{ count: number }>('counter')
 
 function Count() {
-  const count = counter.useContextStateValue(state => state.count)
+  const count = useCount(state => state.count)
   return <p>Count: {count}</p>
 }
 
 function AddOne() {
-  const setState = counter.useSetContextState()
+  const setState = useSetCounter()
   return <button onClick={() => setState(draft => { draft.count += 1 })}>Add one</button>
 }
 
 export default function App() {
   return (
-    <counter.Provider initialState={{ count: 0 }}>
+    <CounterProvider initialState={{ count: 0 }}>
       <Count />
       <AddOne />
-    </counter.Provider>
+    </CounterProvider>
   )
 }
 ```
