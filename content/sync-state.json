@@ -7,9 +7,9 @@
   },
   "jira-cli": {
     "sha": "ca3b1a6386b96fc63a36f3f3edd71e3dbf6a6686",
-    "version": "0.2.4",
+    "version": "0.3.0",
     "branch": "main",
-    "syncedAt": "2026-12-22T08:44:18.640Z"
+    "syncedAt": "2026-12-22T08:58:03.992Z"
   },
   "outline-cli": {
     "sha": "7e52b21e095a8e81b1ed300271467d265698acac",
