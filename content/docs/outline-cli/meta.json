@@ -10,6 +10,7 @@
     "delete-documents",
     "comments-shares-attachments",
     "output-and-batch",
+    "runtime",
     "---Reference---",
     "commands",
     "tools",
