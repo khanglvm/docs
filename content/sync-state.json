@@ -6,16 +6,16 @@
     "syncedAt": "2026-12-02T16:11:21.028Z"
   },
   "jira-cli": {
-    "sha": "ca3b1a6386b96fc63a36f3f3edd71e3dbf6a6686",
+    "sha": "c9f528774f328e3a9e8c13925d0515d0aa819fdb",
     "version": "0.3.0",
     "branch": "main",
-    "syncedAt": "2026-12-22T08:58:03.992Z"
+    "syncedAt": "2026-12-29T18:52:21.365Z"
   },
   "outline-cli": {
-    "sha": "7e52b21e095a8e81b1ed300271467d265698acac",
+    "sha": "666d1a0d717b8be98af96847063961e1b1d7b951",
     "version": "0.2.7",
     "branch": "main",
-    "syncedAt": "2026-12-22T08:44:18.979Z"
+    "syncedAt": "2026-12-29T18:52:21.927Z"
   },
   "figma-lens": {
     "sha": "676f08f129f0d16e1d0a38e13d1035e7b750ed3c",
