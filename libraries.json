@@ -71,6 +71,16 @@
       "blurb": "Scoped React state: components read slices through selectors, update with Immer drafts and can undo any update.",
       "icon": "triangle",
       "logo": "/icons/refract.svg"
+    },
+    {
+      "slug": "redact",
+      "repo": "khanglvm/redact",
+      "branch": "main",
+      "package": "@khanglvm/redact",
+      "install": "npm i -g @khanglvm/redact",
+      "title": "@khanglvm/redact",
+      "blurb": "Mask secrets, credentials, and personal data before AI agents or downstream CLIs read them, with reusable packs and custom rules.",
+      "icon": "shield-check"
     }
   ]
 }
