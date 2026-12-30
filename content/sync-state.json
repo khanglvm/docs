@@ -34,5 +34,11 @@
     "version": "1.2.1",
     "branch": "main",
     "syncedAt": "2026-12-10T18:19:36.077Z"
+  },
+  "redact": {
+    "sha": "babe46c0fc61ec71f5c1169e78f9aecc83e44c09",
+    "version": "0.1.0",
+    "branch": "main",
+    "syncedAt": "2026-12-30T03:47:39.374Z"
   }
 }

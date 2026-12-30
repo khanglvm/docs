@@ -1,0 +1,15 @@
+{
+  "pages": [
+    "index",
+    "install",
+    "quickstart",
+    "---Guides---",
+    "packs",
+    "reference",
+    "---For agents---",
+    "agents"
+  ],
+  "title": "@khanglvm/redact",
+  "description": "Mask secrets, credentials, and personal data before AI agents or downstream CLIs read them, with reusable packs and custom rules.",
+  "root": true
+}
