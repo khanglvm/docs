@@ -56,6 +56,41 @@ entries = ["Project Apollo", "Apollo"]
 priority = 0
 ```
 
+## External ML/NER detector plugins (opt-in)
+
+Deterministic rules stay on the hot path with zero extra dependencies. When you need contextual entity detection such as arbitrary person names, organizations, or addresses, attach an opt-in external detector via `--plugin-cmd` or `[[plugins]]` in a config file.
+
+`redact` sends one JSON object on stdin and reads candidate spans from stdout:
+
+```json
+// stdin
+{"text": "Meet Alice Nguyen in District 1"}
+
+// stdout
+{"spans": [{"start": 5, "end": 17, "category": "PERSON", "rule_id": "ner", "offset_unit": "chars"}]}
+```
+
+Set `offset_unit` to `"bytes"` (default, UTF-8 byte offsets) or `"chars"` (Unicode scalar offsets for Python/JS NER wrappers). Overlap resolution, allowlists, placeholder templates, and reversible vault tokenization apply uniformly across built-in rules and external plugin spans.
+
+Attach one ad hoc on the CLI:
+
+```bash
+cat notes.txt | redact --preset default --plugin-cmd "python3 ner_plugin.py"
+```
+
+Or declare it in `redact.toml`:
+
+```toml
+preset = "default"
+
+[[plugins]]
+id = "local-ner"
+command = "python3"
+args = ["ner_plugin.py"]
+priority = 1
+offset_unit = "chars"
+```
+
 ## Programmatic Rust plugins
 
 Rust consumers can implement `DetectorPlugin` to add detectors that go beyond regex or dictionaries:

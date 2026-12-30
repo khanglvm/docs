@@ -22,11 +22,19 @@ npm install @khanglvm/redact
 Add `redact-core` to `Cargo.toml`. Disabling default features removes `clap` and the SQLite vault dependencies for lightweight in-process embedding:
 
 ```toml
-redact-core = { git = "https://github.com/khanglvm/redact", tag = "v0.1.1", default-features = false }
+redact-core = { git = "https://github.com/khanglvm/redact", tag = "v0.2.0", default-features = false }
 ```
 
-Enable the `vault` feature when your Rust tool needs reversible `tokenize` and `unmask` backed by the encrypted SQLite store:
+Enable optional features only when your Rust tool needs them (`vault` for encrypted SQLite tokenization, `files` for DOCX/XLSX/PDF, `ocr` for image OCR):
 
 ```toml
-redact-core = { git = "https://github.com/khanglvm/redact", tag = "v0.1.1", default-features = false, features = ["vault"] }
+redact-core = { git = "https://github.com/khanglvm/redact", tag = "v0.2.0", default-features = false, features = ["vault", "files", "ocr"] }
+```
+
+## Agent skill
+
+Install the `redact` skill for Claude Code, Codex, Antigravity, or other `skills`-compatible coding agents:
+
+```bash
+npx skills add khanglvm/redact
 ```
