@@ -12,16 +12,16 @@ figma-lens --version
 
 To try it without a global install, run `npx figma-lens@latest --help`.
 
-The repository also has two install scripts, [install.sh](https://github.com/khanglvm/figma-lens/blob/676f08f129f0d16e1d0a38e13d1035e7b750ed3c/install.sh) and [install.ps1](https://github.com/khanglvm/figma-lens/blob/676f08f129f0d16e1d0a38e13d1035e7b750ed3c/install.ps1), for machines where you prefer to run a script. Both check for Node.js 20 and npm, then run the same global `npm install`. Download and read a script before you run it, and never pipe a remote script straight into a shell.
+The repository also has two install scripts, [install.sh](https://github.com/khanglvm/figma-lens/blob/08f825ffb74ed6159f500b80677f73d9ae338b45/install.sh) and [install.ps1](https://github.com/khanglvm/figma-lens/blob/08f825ffb74ed6159f500b80677f73d9ae338b45/install.ps1), for machines where you prefer to run a script. Both check for Node.js 20 and npm, then run the same global `npm install`. Download and read a script before you run it, and never pipe a remote script straight into a shell.
 
 ```sh
 sh install.sh
-sh install.sh --version 0.3.2 --prefix "$HOME/.local"
+sh install.sh --version 0.4.0 --prefix "$HOME/.local"
 ```
 
 ```powershell
 ./install.ps1
-./install.ps1 -Version 0.3.2 -Prefix "$HOME\.local"
+./install.ps1 -Version 0.4.0 -Prefix "$HOME\.local"
 ```
 
 `--version` (`-Version` on Windows) picks a package version and defaults to `latest`. `--prefix` (`-Prefix`) installs into a different npm prefix.

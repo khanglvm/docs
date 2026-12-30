@@ -11,7 +11,9 @@ figma-lens gives the agent a small, ordered view of a design instead of the whol
 
 - It finds the right screen from a Figma link, a description such as "the screen where a recruiter filters candidates", or a reference screenshot.
 - It returns a screenshot of the design first, then a short list of the screens or states in it, with the exact next command to run.
-- It measures the parts that matter at their original size: spacing, colors, radii, fonts, and the exact text on screen.
+- It measures the parts that matter at their original size: CSS Grid and Auto-Layout sizing (`HUG`/`FILL`), spacing, colors, radii, progressive blur and noise effects, fonts, handoff notes, prototype flows, and the exact text on screen.
+- It surfaces permitted comments, linked Dev Mode resources, and resolved design variables (including aliases and composed colors) alongside the design without requiring extra scopes when unavailable.
+- It supports modern Figma URLs (including branches, prototypes, slides, and FigJam boards), lightweight metadata checks, and version-pinned historical inspection.
 - It exports the icons and illustrations from the design, so the agent can reuse them.
 - After the agent builds the screen, it checks that the visible text in the code matches the design.
 

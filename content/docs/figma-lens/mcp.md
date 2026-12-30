@@ -1,6 +1,6 @@
 ---
 title: "MCP server"
-description: "figma-lens can run as an MCP server, so an MCP-capable agent calls the same find, scout, focus and detail steps as native tools. This page covers client setup, the transports and the eight tools with their parameters."
+description: "figma-lens can run as an MCP server, so an MCP-capable agent calls the same find, metadata, versions, scout, focus and detail steps as native tools. This page covers client setup, the transports and the ten tools with their parameters."
 ---
 
 ## Connect a client
@@ -81,29 +81,35 @@ Every tool is read-only. Each returns a compact JSON manifest followed by at mos
 | --- | --- | --- |
 | `figma_lens_context` | Show the account and registered teams, or build a team-setup request from a design URL. | `context` |
 | `figma_lens_find` | Search teams, folders and files for a described design. | `find` |
+| `figma_lens_meta` | Read lightweight file metadata (name, folder, editor type, modification time, version). | `meta` |
+| `figma_lens_versions` | List saved versions and checkpoints so later reads can be pinned with `version`. | `versions` |
 | `figma_lens_scout` | Get the overview and state catalog of a board, flow or multi-state component. Call it first. | `scout` |
 | `figma_lens_focus` | Focus one node or 2 to 6 representative states. | `focus`, `focus-set` |
 | `figma_lens_detail` | Measure important child groups at source size. | `detail` |
 | `figma_lens_inspect` | Inspect one known exact frame or component. | `inspect` |
-| `figma_lens_search` | Search names and visible text inside one file URL. | `search` |
+| `figma_lens_search` | Search names, visible text, and cached comments, dev resources, and variables inside one file URL. | `search` |
 | `figma_lens_render` | Render node IDs as PNG, JPG or PDF, or export them as SVG. | `screenshot`, `export` |
 
 ### Parameters
 
-All `url` values are Figma `/design` or `/file` URLs, preferably with a `node-id`. `refresh` and `offline` are booleans and default to false.
+All `url` values accept Figma `/design`, `/file`, `/proto`, `/board`, `/slides`, `/site`, `/make`, `/buzz`, or `/branch/<branchKey>` URLs (preferably with a `node-id`), or a bare file key. `refresh`, `refresh_resources` and `offline` are booleans and default to false.
 
 | Tool | Parameters (defaults in parentheses) |
 | --- | --- |
 | `figma_lens_context` | `source_url` (optional design URL), `refresh` |
 | `figma_lens_find` | `query` (1 to 500 characters), `scope` (up to 200 characters), `team_ids` (up to 8), `max_files` (1 to 30, default 8), `limit` (1 to 8, default 5), `render` (0 to 2, default 2), `depth` (2 to 6, default 3), `offline`, `refresh` |
-| `figma_lens_scout` | `url`, `intent` (up to 500 characters; leave it out on the first call), `render` (0 to 2; default 2 with an intent, else 0), `refresh` |
-| `figma_lens_focus` | `url`, `node_ids` (1 to 6 IDs such as `12:34`), `depth` (1 to 12, default 6), `scale` (0.25 to 4, default 1), `refresh` |
-| `figma_lens_detail` | `url` (a focused single-node URL), `intent` (comma-separated child groups, required), `render` (1 to 4, default 4), `scale` (1 to 4, default 2), `depth` (1 to 12, default 6), `refresh` |
-| `figma_lens_inspect` | `url`, `depth` (1 to 12, default 6), `scale` (0.25 to 4, default 2), `refresh` |
-| `figma_lens_search` | `url`, `query` (1 to 500 characters), `depth` (1 to 12, default 6), `limit` (1 to 30, default 20), `offline` |
-| `figma_lens_render` | `url`, `node_ids` (1 to 20), `format` (`png`, `jpg`, `svg` or `pdf`; default `png`), `scale` (0.01 to 4, default 2), `refresh` |
+| `figma_lens_meta` | `url` |
+| `figma_lens_versions` | `url`, `limit` (1 to 50, default 20), `before`, `after` |
+| `figma_lens_scout` | `url`, `intent` (up to 500 characters; leave it out on the first call), `render` (0 to 2; default 2 with an intent, else 0), `version`, `refresh` |
+| `figma_lens_focus` | `url`, `node_ids` (1 to 6 IDs such as `12:34`), `depth` (1 to 12, default 6), `scale` (0.25 to 4, default 1), `version`, `refresh`, `refresh_resources` |
+| `figma_lens_detail` | `url` (a focused single-node URL), `intent` (comma-separated child groups, required), `render` (1 to 4, default 4), `scale` (1 to 4, default 2), `depth` (1 to 12, default 6), `version`, `refresh`, `refresh_resources` |
+| `figma_lens_inspect` | `url`, `depth` (1 to 12, default 6), `scale` (0.25 to 4, default 2), `version`, `refresh`, `refresh_resources` |
+| `figma_lens_search` | `url`, `query` (1 to 500 characters), `depth` (1 to 12, default 6), `limit` (1 to 30, default 20), `version`, `offline` |
+| `figma_lens_render` | `url`, `node_ids` (1 to 20), `format` (`png`, `jpg`, `svg` or `pdf`; default `png`), `scale` (0.01 to 4, default 2), `version`, `svg_include_id`, `svg_include_node_id`, `svg_outline_text`, `svg_simplify_stroke`, `refresh` |
 
 `figma_lens_focus` exports distinctive assets automatically. `figma_lens_render` skips nodes Figma cannot export and returns no image blocks for `pdf`.
+
+Focus, detail, and inspect include optional `resources.comments`, `resources.devResources`, and (when bound variables exist) `resources.variables`, plus zero-extra-call `handoff` and `prototype` digests. Unavailable scopes or Enterprise limits preserve successful design results. Search includes only already-cached optional resources. Set `refresh_resources: true` on a focused read to refresh optional resources while reusing cached design data and images. Comment, annotation, and dev-resource text stays separate from visible-copy evidence. See [optional resource behavior](/figma-lens/cli#optional-resources-handoff-and-comments).
 
 ### How an agent uses them
 

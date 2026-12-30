@@ -11,8 +11,14 @@ In Figma's file browser, open the account menu, choose Settings, open Security, 
 | --- | --- |
 | `file_content:read` | Reading files. Always required. |
 | `current_user:read` | Checking the account when you sign in. |
-| `folders:read` | Searching across a team with `find`. |
-| `file_metadata:read` | Naming the file and folder when you start team setup from a design URL. |
+| `folders:read` | Optional. Searching across a team with `find`. |
+| `file_metadata:read` | Optional. Lightweight `meta` checks and naming the file and folder when team setup starts from a design URL. |
+| `file_versions:read` | Optional. Listing version history with `versions`. |
+| `file_comments:read` | Optional. Including related comment threads in focused inspections and cached search. |
+| `file_dev_resources:read` | Optional. Including linked Dev Mode resources (Storybook, PRs, docs) in focused inspections. |
+| `file_variables:read` | Optional (Enterprise plans). Resolving bound design variables, modes, aliases, composed colors, and code syntax. |
+
+Optional scopes degrade cleanly: when a scope or Enterprise plan is unavailable, design inspection still succeeds and marks that resource as unavailable. Run `figma-lens auth status` or `figma-lens doctor` to see the current optional scope catalog, and use `figma-lens auth login --replace` to enter a replacement token when you add scopes.
 
 Copy the token right away, because Figma shows it once. The token never gives access to files its owner cannot already open.
 

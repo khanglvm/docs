@@ -13,35 +13,37 @@ figma-lens doctor
 figma-lens context [design-url] [--refresh]
 figma-lens teams <add|list|remove> [team-or-design-url]
 figma-lens find <description> [--scope <team-folder-or-file>] [--max-files 8]
+figma-lens meta <url-or-key>
+figma-lens versions <url-or-key> [--limit 20] [--before <id>] [--after <id>]
 figma-lens extract <url-or-key> --intent <implementation-target>
 figma-lens scout <wrapper-url> [<intent> | --intent <text>] [--render 2]
 figma-lens focus <wrapper-url> --select <node-id> [--depth 6]
 figma-lens focus-set <wrapper-url> --select <id-1,id-2,...> [--depth 6]
 figma-lens detail <focused-url> [--intent <child-groups>] [--render 4] [--scale 2]
-figma-lens inspect <url-or-key> [--node 1:2] [--assets] [--refresh]
-figma-lens spec <url-or-key> [--node 1:2]
+figma-lens inspect <url-or-key> [--node 1:2] [--version <id>] [--assets] [--refresh]
+figma-lens spec <url-or-key> [--node 1:2] [--version <id>]
 figma-lens tree <url-or-key> [--node 1:2] [--max-depth 8]
 figma-lens search <url-or-key> <query> [--node 1:2] [--limit 20]
 figma-lens evidence-check <url-or-key> --text <copy|copy>
 figma-lens copy-check <visible-evidence.json> <jsx-or-tsx-files...>
 figma-lens screenshot <url-or-key> [--node 1:2] [--scale 2]
-figma-lens export <url-or-key> --node <ids> --format <svg|png>
+figma-lens export <url-or-key> --node <ids> --format <svg|png> [--svg-include-id] [--no-svg-outline-text]
 figma-lens assets <url-or-key> [--node 1:2]
 figma-lens mcp [--http] [--host 127.0.0.1] [--port 3333]
 figma-lens --version
 ```
 
-A `<url-or-key>` is a Figma `/design` or `/file` URL, or a bare file key. A node ID in the URL (`node-id=1-2`) is used when `--node` is not given.
+A `<url-or-key>` is a Figma `/design`, `/file`, `/proto`, `/board`, `/slides`, `/site`, `/make`, `/buzz`, or `/branch/<branchKey>` URL, or a bare file key. A node ID (`node-id=1-2`) and historical version ID (`version-id=...`) in the URL are used when `--node` or `--version` is not given.
 
 ## Account and setup
 
 ### auth
 
-`auth login` reads a token, checks it with Figma and saves it. It prompts with hidden input in a terminal. In a script, use `--token-stdin` or `--token-file`. `auth status` prints whether a token is configured, where it comes from, the saved path and the saved account, and exits with code 1 when none is configured. `auth path` prints the credential file path. `auth logout` deletes the saved login. See [Authentication](/figma-lens/authentication).
+`auth login` reads a token, checks it with Figma and saves it. It prompts with hidden input in a terminal; add `--replace` to force a new prompt instead of reusing a configured token. In a script, use `--token-stdin` or `--token-file`. `auth status` prints whether a token is configured, where it comes from, the saved path, the saved account, and the supported `optionalScopes` catalog, and exits with code 1 when none is configured. `auth path` prints the credential file path. `auth logout` deletes the saved login. See [Authentication](/figma-lens/authentication).
 
 ### doctor
 
-Makes one request to Figma and prints `ok`, the account `id` and `handle`, the rate-limit headers and the API calls made.
+Makes one request to Figma and prints `ok`, the account `id` and `handle`, `optionalScopes`, the rate-limit headers and the API calls made.
 
 ### context
 
@@ -100,7 +102,7 @@ The manifest has `source`, `overview` (`screenshot`, `states`, `collection`, `co
 | `--no-export-assets` | off | Skip the automatic SVG export of icons and illustrations. |
 | `--no-screenshot` | off | Skip rendering. |
 
-The manifest has `selected`, `cache`, `artifacts` (`spec`, `summary`, `contract`, `evidence`, `typography`, `screenshots`), a compact `typography` catalog, `fidelity`, and `visualAssets` when assets were found.
+The manifest has `selected`, `cache`, `artifacts` (`spec`, `summary`, `contract`, `evidence`, `typography`, `screenshots`, `comments`, `devResources`, `variables`), a compact `typography` catalog, `handoff`, `prototype`, `fidelity`, `visualAssets` when assets were found, and `resources`.
 
 ### extract
 
@@ -127,19 +129,28 @@ Run once after you choose a baseline. It ranks the meaningful child groups insid
 
 ## Inspecting
 
+### meta and versions
+
+`meta` calls `GET /v1/files/:file_key/meta` (`file_metadata:read`) to return file name, folder, editor type, role, link access, modification time, creator, and version without downloading the document tree.
+
+`versions` calls `GET /v1/files/:file_key/versions` (`file_versions:read`) to list saved checkpoints with ID, label, description, timestamp, and author, plus pagination cursors (`--limit`, `--before`, `--after`) and a copy-ready `--version` follow-up command. Pass `--version <id>` to `inspect`, `scout`, `focus`, `focus-set`, `extract`, `detail`, `spec`, `tree`, `search`, `screenshot`, or `export` to read or render a historical checkpoint in a version-isolated cache directory.
+
 ### inspect, spec, tree and search
 
-`inspect` is for one known exact node outside the design-to-code workflow. It always fetches at depth 6 unless you set `--depth`, and renders a screenshot unless `--no-screenshot` is set. `--assets` also downloads image fills. `spec` prints the compact structured properties as JSON. `tree` prints an indented text tree. `search` prints name and visible-text matches in a node subtree. Add `--offline` to `tree` and `search` to guarantee no network request. When `--depth` is left out, a cached query reuses the deepest matching cached subtree.
+`inspect` is for one known exact node outside the design-to-code workflow. It always fetches at depth 6 unless you set `--depth`, and renders a screenshot unless `--no-screenshot` is set. `--assets` also downloads image fills. `spec` prints the compact structured properties as JSON (including CSS Grid tracks/spans, `sizingHorizontal`/`sizingVertical`, `cornerSmoothing`, progressive blur/noise/texture effects, pattern paints, `resolvedStyles`, `devStatus`, `annotations`, and `interactions`). `tree` prints an indented text tree. `search` prints name, visible-text, and cached optional-resource matches in a node subtree. Add `--offline` to `tree` and `search` to guarantee no network request. When `--depth` is left out, a cached query reuses the deepest matching cached subtree.
 
 | Option | Default | Used by | Meaning |
 | --- | --- | --- | --- |
 | `--node <ids>` | from the URL | all | Comma-separated node IDs. |
+| `--version <id>` | latest (or URL `version-id`) | all | Pin reads and renders to a historical version ID. |
 | `--depth <n>` | `6` with a node; `2` without, except `inspect`, which uses `6` | all | Figma subtree depth to fetch. |
 | `--max-depth <n>` | `8` | `tree` | Deepest level printed. |
 | `--max-nodes <n>` | `300` | `tree` | Most nodes printed. |
-| `--limit <n>` | `20` | `search` | Most matches printed. |
+| `--limit <n>` | `20` | `search`, `versions` | Most matches or versions printed. |
+| `--before <id>`, `--after <id>` | none | `versions` | Pagination cursors for version history. |
 | `--no-screenshot` | off | `inspect` | Skip the render. |
 | `--assets` | off | `inspect` | Download source image fills. |
+| `--refresh-resources` | off | focused commands | Refresh optional comments, dev resources, and variables without refetching design data. |
 
 `spec` can print a large document. Prefer `search` or a focused `summary.md`, and do not load the full output into an agent's context.
 
@@ -150,9 +161,14 @@ Run once after you choose a baseline. It ranks the meaningful child groups insid
 | Option | Default | Meaning |
 | --- | --- | --- |
 | `--node <ids>` | from the URL | Comma-separated node IDs. `export` needs them. |
+| `--version <id>` | latest | Pin the render to a historical Figma version. |
 | `--format <type>` | `png` | `png`, `jpg`, `svg` or `pdf`. |
 | `--scale <n>` | `2` | Render scale, from 0.01 to 4. |
-| `--use-absolute-bounds` | off | Ask Figma to render with absolute bounds. Not listed in `--help`. |
+| `--svg-include-id` | off | Include layer `id` attributes in SVG exports. |
+| `--svg-include-node-id` | off | Include Figma node IDs in SVG exports. |
+| `--no-svg-outline-text` | off | Keep `<text>` elements editable instead of outlining glyphs in SVG exports. |
+| `--no-svg-simplify-stroke` | off | Preserve raw stroke geometry in SVG exports. |
+| `--use-absolute-bounds` | off | Ask Figma to render with absolute bounds. |
 | `--concurrency <n>` | `4` | Parallel downloads for `assets`. |
 
 ### evidence-check and copy-check
@@ -176,12 +192,27 @@ The default `.figma-lens/` folder holds compact specs, summaries, screenshots, v
 
 Writes are atomic and guarded by cross-process locks, so agents running at the same time do not repeat the same cold request. Workspace search uses a private cache under the operating system's config directory, shared by every project.
 
+### Optional resources, handoff, and comments
+
+Focused commands (`inspect`, `focus`, `focus-set`, successful `extract`, and `detail`) automatically surface:
+
+- **Built-in node evidence (zero extra requests):** `handoff` (`devStatus`, author `annotations`, component/component-set `documentation` links, and page `measurements`) and `prototype` (`interactions` with in-subtree destination names or `externalDestination: true`, plus `flowStartingPoints`).
+- **`resources.comments`** (`file_comments:read`): up to five related threads inline (400-char roots, 300-char replies, latest two replies, unresolved first) with exact node vs inferred position provenance; full matched threads live in the comments artifact.
+- **`resources.devResources`** (`file_dev_resources:read`): up to ten Dev Mode links attached to nodes in the focused subtree (using the owning main file key automatically for branch URLs); full matches live in `dev-resources.json`.
+- **`resources.variables`** (`file_variables:read`, Enterprise plans): queried only when bound variables or explicit variable modes exist in the subtree. Resolves names, collections, active mode values (including extended collection overrides), alias chains, composed color/opacity channels, and platform `codeSyntax`; when unavailable, still returns `unboundSample` from the node bindings.
+
+Optional resource reads each use one GET request with a five-second deadline and no automatic retries. Access failures, Enterprise plan limits, malformed responses, offline misses, and unavailable caches produce resource status metadata while the core design result stays successful. File-level resource locks deduplicate concurrent reads, snapshots are isolated by credential and shared across node selections, and permission/not-found failures carry a five-minute retry cooldown.
+
+`search` includes matching cached comment threads, dev resources, and resolved variables without making network requests. Use `--refresh-resources` on a focused command to refresh optional resources alone while preserving cached design data and renders, or `--refresh` to refresh everything. Comments, annotations, dev status notes, and dev resource links remain separate from visible evidence and `copy-check`. See [Authentication](/figma-lens/authentication) for the optional scope list.
+
 Typical request counts on a cold cache:
 
 - Catalog `scout`: one node request and one overview render.
 - A successful `extract`: a shallow discovery, one focused node request, one focused render and one batched asset render.
 - `focus-set`: one batched node request and one batched render, plus one asset render when needed.
 - `detail`: one batched render, after the focused data is cached.
+
+These are core design budgets. A focused flow can add optional resource requests on a cache miss; subsequent frames share the file-level snapshots.
 
 ## MCP server command
 
